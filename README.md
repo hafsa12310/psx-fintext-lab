@@ -81,3 +81,42 @@ Plots below are from the titles-only, k = 10 run.
 ![Clusters](reports/figures/pca_clusters.png)
 ![Event types](reports/figures/pca_event_types.png)
 ![Sentiment](reports/figures/pca_sentiment.png)
+
+## Phase 3: Classical baselines
+
+Eight experiments, each changing one thing. Settings (C / alpha) were
+chosen on val; each model was scored once on the human-labelled test set.
+
+| Model | Val macro F1 | Test macro F1 | Test F1 neg / neu / pos |
+|---|---|---|---|
+| Majority (always neutral) | 0.275 | 0.281 | 0.00 / 0.84 / 0.00 |
+| TF-IDF + Naive Bayes | 0.707 | 0.721 | 0.58 / 0.94 / 0.65 |
+| MiniLM embeddings + LogReg (balanced) | 0.743 | 0.710 | 0.61 / 0.95 / 0.58 |
+| TF-IDF + LogReg | 0.804 | 0.764 | 0.67 / 0.95 / 0.68 |
+| TF-IDF + LogReg (balanced) | 0.806 | 0.754 | 0.63 / 0.95 / 0.68 |
+| TF-IDF + SVM (balanced) | 0.800 | 0.762 | 0.65 / 0.95 / 0.69 |
+| TF-IDF + SVM (balanced, boilerplate removed) | 0.800 | 0.768 | 0.65 / 0.95 / 0.71 |
+
+**Findings**
+
+- TF-IDF with a linear model reaches about **0.76 test macro F1**, against 0.28
+  for always predicting neutral. LogReg vs SVM and the other small differences
+  (about 0.01, roughly one or two test items) are within noise.
+- Class weights helped strongly regularised models (C = 0.1: 0.60 → 0.71 val)
+  but made little difference at the best setting.
+- Removing letter boilerplate did not change TF-IDF results: IDF already
+  gives near-zero weight to words that appear in every document. (It did
+  matter for sentence embeddings in Phase 2.)
+- MiniLM embeddings scored lower than TF-IDF: the model sees only the
+  first ~256 tokens (mostly letterhead), and the decisive figures are
+  further down in the results tables.
+- The top weighted terms are sensible ("operating loss", "dividend nil" →
+  negative; "operating profit", "interim dividend" → positive), but several
+  are specific numbers (e.g. "618", "136"), a sign of memorisation.
+- Neutral is easy (F1 0.95). Positive and negative are hard (0.63–0.71)
+  because bag-of-words models cannot compare figures: "profit Rs 500m vs
+  Rs 400m" and "profit Rs 300m vs Rs 400m" use the same words.
+- Val (LLM labels) scores higher than test (human labels): the models learn
+  the labelling style of the LLM they were trained on.
+
+![Confusion matrix](reports/figures/confusion_baseline_best.png)

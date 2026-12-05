@@ -1,0 +1,9 @@
+label_col: sentiment
+text_col: text
+seed: 42
+C_values: [0.1, 1.0, 10.0]
+alpha_values: [0.1, 0.5, 1.0]
+tfidf:
+  ngram_max: 2
+  min_df: 2
+  max_features: 50000
